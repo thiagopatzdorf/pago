@@ -1,6 +1,7 @@
 # Pagô
 
-**Contas a pagar de várias empresas (vários CNPJs) num lugar só.** Open source, feito no Brasil.
+**Contas a pagar de várias empresas (vários CNPJs) num lugar só.** Código aberto, feito no Brasil.
+Grátis para uso não comercial; uso comercial com licença paga (veja [Licença](#licença)).
 
 O Pagô junta as notas e os boletos dos seus fornecedores, de todas as suas empresas, num painel só:
 o que vence hoje, o que vence na semana, o que já venceu e quanto você deve para cada fornecedor.
@@ -101,5 +102,9 @@ Contribuições são bem-vindas: abra uma issue antes de PRs grandes.
 
 ## Licença
 
-[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only). Você pode usar, estudar, modificar e redistribuir.
-Se oferecer uma versão modificada como serviço na internet, precisa publicar o código dessa versão sob a mesma licença.
+Licença dupla:
+
+- **Uso não comercial: grátis**, sob a [PolyForm Noncommercial 1.0.0](LICENSE) (pessoal, estudo, testes, ONGs, escolas, órgãos públicos).
+- **Uso comercial: pago.** Para usar numa empresa com fins lucrativos, oferecer como serviço ou revender, veja [LICENSE-COMERCIAL.md](LICENSE-COMERCIAL.md).
+
+O código é aberto para ler, testar e contribuir, mas não é “open source” no sentido da OSI, porque o uso comercial depende de licença.

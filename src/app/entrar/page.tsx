@@ -23,7 +23,7 @@ export default async function EntrarPage() {
           Novos acessos ficam pendentes até um administrador aprovar.
         </p>
         <p className="mt-6 text-xs text-slate-400">
-          Open source (AGPL-3.0) ·{" "}
+          Código aberto · grátis para uso não comercial ·{" "}
           <a className="underline" href="https://github.com/thiagopatzdorf/pago">
             código no GitHub
           </a>
