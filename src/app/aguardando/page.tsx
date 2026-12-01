@@ -5,7 +5,7 @@ import { Logo } from "@/components/logo";
 export default async function AguardandoPage({ searchParams }: { searchParams: Promise<{ bloqueado?: string }> }) {
   const session = await auth();
   if (!session?.user) redirect("/entrar");
-  if (session.user.status === "approved") redirect("/");
+  if (session.user.status === "approved") redirect("/painel");
   const blocked = (await searchParams).bloqueado || session.user.status === "blocked";
   return (
     <main className="flex min-h-screen items-center justify-center p-6">

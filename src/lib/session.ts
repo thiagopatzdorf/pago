@@ -25,7 +25,7 @@ export async function requireApprovedUser() {
 
 export async function requirePlatformAdmin() {
   const user = await requireApprovedUser();
-  if (!user.isPlatformAdmin) redirect("/");
+  if (!user.isPlatformAdmin) redirect("/painel");
   return user;
 }
 

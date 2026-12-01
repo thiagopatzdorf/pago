@@ -11,5 +11,5 @@ const STYLE: Record<DueState, string> = {
 
 export function StatusBadge({ status, dueDate, today }: { status: string; dueDate: string | null; today?: string }) {
   const s = dueState({ status, dueDate }, today);
-  return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${STYLE[s]}`}>{dueStateLabel[s]}</span>;
+  return <span className={`chip ${STYLE[s]}`}>{dueStateLabel[s]}</span>;
 }

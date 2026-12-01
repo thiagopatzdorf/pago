@@ -22,7 +22,7 @@ export default async function OrganizacaoPage() {
   return (
     <div className="max-w-3xl space-y-4">
       <div className="flex items-end justify-between">
-        <h1 className="text-xl font-semibold">{ctx.orgName}</h1>
+        <h1 className="page-title">{ctx.orgName}</h1>
         <Link href="/organizacao/nova" className="btn-ghost">Criar outra organização</Link>
       </div>
 

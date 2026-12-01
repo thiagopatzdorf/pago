@@ -28,7 +28,7 @@ export default async function EmpresasPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Empresas</h1>
+      <h1 className="page-title">Empresas</h1>
       <p className="text-sm text-slate-600">
         Cada empresa (CNPJ) da organização <strong>{ctx.orgName}</strong>. O certificado A1 fica cifrado com uma chave exclusiva desta
         organização e só é usado para falar com a SEFAZ. Nenhuma outra organização tem acesso a ele.

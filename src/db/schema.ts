@@ -291,3 +291,24 @@ export const auditLog = pgTable(
   },
   (t) => [index("audit_org_created").on(t.orgId, t.createdAt)],
 );
+
+/** Chave de API para o servidor MCP e integrações. Guardamos só o hash. */
+export const apiTokens = pgTable(
+  "api_token",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    prefix: text("prefix").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    lastUsedAt: timestamp("last_used_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+    revokedAt: timestamp("revoked_at", { mode: "date" }),
+  },
+  (t) => [uniqueIndex("api_token_hash").on(t.tokenHash), index("api_token_org").on(t.orgId)],
+);

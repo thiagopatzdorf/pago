@@ -40,7 +40,7 @@ export default async function ContasPage({ searchParams }: { searchParams: SP })
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h1 className="text-xl font-semibold">Contas a pagar</h1>
+        <h1 className="page-title">Contas a pagar</h1>
         <div className="flex gap-2">
           <a href={`/api/export/contas?${qs}`} className="btn-ghost">Exportar CSV</a>
           <Link href="/contas/nova" className="btn">+ Nova conta</Link>

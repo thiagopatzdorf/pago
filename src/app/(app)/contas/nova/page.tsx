@@ -11,7 +11,7 @@ export default async function NovaContaPage() {
   if (comps.length === 0) redirect("/empresas");
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-4 text-xl font-semibold">Nova conta a pagar</h1>
+      <h1 className="page-title mb-4">Nova conta a pagar</h1>
       <form
         action={async (fd) => {
           "use server";

@@ -3,12 +3,18 @@ import Google from "next-auth/providers/google";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { count, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { users, accounts, sessions, verificationTokens } from "@/db/schema";
+import { users, accounts, sessions, verificationTokens, orgInvites } from "@/db/schema";
 import { acceptPendingInvites } from "@/lib/invites";
 import { audit } from "@/lib/audit";
 
 const adminEmails = () =>
   (process.env.PAGO_ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+
+const preApprovedEmails = () =>
+  (process.env.PAGO_PREAPPROVED_EMAILS ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
@@ -41,10 +47,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       const email = (user.email ?? "").toLowerCase();
       const [{ total }] = await db.select({ total: count() }).from(users);
       const isFirst = total <= 1;
-      if (adminEmails().includes(email) || (isFirst && adminEmails().length === 0)) {
+      const isAdmin = adminEmails().includes(email) || (isFirst && adminEmails().length === 0);
+      // Quem foi convidado por uma organização (ou está na lista de pré-aprovados) entra direto.
+      const [invite] = email ? await db.select({ id: orgInvites.id }).from(orgInvites).where(eq(orgInvites.email, email)).limit(1) : [];
+      const preApproved = isAdmin || !!invite || preApprovedEmails().includes(email);
+      if (preApproved) {
         await db
           .update(users)
-          .set({ status: "approved", isPlatformAdmin: true, approvedAt: new Date() })
+          .set({ status: "approved", isPlatformAdmin: isAdmin, approvedAt: new Date() })
           .where(eq(users.id, user.id));
         await acceptPendingInvites(user.id, email);
       }

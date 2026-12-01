@@ -27,6 +27,19 @@ o que vence hoje, o que vence na semana, o que já venceu e quanto você deve pa
 - O administrador da plataforma aprova pessoas, mas não vê dados de organizações das quais não participa.
 - Achou um problema de segurança? Veja [SECURITY.md](SECURITY.md).
 
+## MCP (para agentes de IA)
+
+O Pagô tem um servidor MCP (Streamable HTTP) em `/api/mcp`. Gere uma chave em **MCP e API** e configure o seu agente:
+
+```json
+{ "mcpServers": { "pago": { "type": "http", "url": "https://SEU_DOMINIO/api/mcp",
+  "headers": { "Authorization": "Bearer pago_..." } } } }
+```
+
+Ferramentas: `resumo_painel`, `listar_empresas`, `criar_empresa`, `listar_contas`, `criar_conta`, `marcar_paga`,
+`atualizar_conta`, `ler_boleto`, `importar_nfe_xml`, `importar_planilha_csv` e `listar_fornecedores`.
+A chave só enxerga a organização em que foi criada, com as permissões de quem a criou.
+
 ## Rodando localmente
 
 Requisitos: Node 20+ e Postgres 14+.
@@ -41,6 +54,12 @@ npm run dev                  # http://localhost:3000
 
 O primeiro usuário que entrar vira administrador (ou defina `PAGO_ADMIN_EMAILS`).
 
+Para deixar uma organização pronta (empresas, dono, convidados e a planilha importada):
+
+```bash
+npx tsx scripts/seed-org.ts --org "Minha Holding" --dono voce@empresa.com --convites a@x.com,b@x.com --planilha contas.xlsx
+```
+
 ### Login com Google
 
 1. Em <https://console.cloud.google.com/apis/credentials>, crie um **ID do cliente OAuth** do tipo “Aplicativo da Web”.
@@ -51,7 +70,7 @@ O primeiro usuário que entrar vira administrador (ou defina `PAGO_ADMIN_EMAILS`
 
 1. Crie um banco Postgres no [Neon](https://neon.tech) (o plano grátis serve) e copie a connection string.
 2. Importe o repositório na [Vercel](https://vercel.com/new) e configure as variáveis do `.env.example`.
-3. Rode `DATABASE_URL=... npm run db:migrate` uma vez apontando para o banco de produção.
+3. O `vercel.json` já roda as migrações antes de cada build.
 4. Adicione `https://SEU_DOMINIO/api/auth/callback/google` no cliente OAuth do Google.
 
 O `vercel.json` agenda a busca na SEFAZ uma vez por dia (limite do plano Hobby). No plano Pro, troque para `7 * * * *` para buscar de hora em hora. A SEFAZ pede no mínimo 1 hora entre consultas sem novidades, e o Pagô já respeita isso.
@@ -65,6 +84,7 @@ O `vercel.json` agenda a busca na SEFAZ uma vez por dia (limite do plano Hobby).
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | OAuth do Google |
 | `PAGO_MASTER_KEY` | Chave mestra que cifra os certificados (32 bytes em base64). Guarde bem: sem ela os certificados precisam ser reenviados |
 | `PAGO_ADMIN_EMAILS` | E-mails que entram já aprovados como administradores |
+| `PAGO_PREAPPROVED_EMAILS` | E-mails que entram já aprovados (sem ser admin). Convidados por uma organização também entram direto |
 | `SEFAZ_AMBIENTE` | `producao` ou `homologacao` |
 | `CRON_SECRET` | Protege `/api/cron/sefaz` |
 

@@ -19,7 +19,8 @@ export async function createOrgAction(formData: FormData) {
   await db.insert(memberships).values({ orgId: org.id, userId: user.id, role: "owner" });
   await db.update(users).set({ activeOrgId: org.id }).where(eq(users.id, user.id));
   await audit({ orgId: org.id, userId: user.id, action: "org.created", detail: name });
-  redirect("/empresas");
+  const n = Math.max(0, Math.min(20, Number(formData.get("cnpjs") ?? 1) || 0));
+  redirect(`/boas-vindas?n=${n}`);
 }
 
 export async function switchOrgAction(formData: FormData) {
@@ -28,7 +29,7 @@ export async function switchOrgAction(formData: FormData) {
   if (!(await isMember(user.id, orgId))) throw new Error("Você não participa desta organização.");
   await db.update(users).set({ activeOrgId: orgId }).where(eq(users.id, user.id));
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect("/painel");
 }
 
 export async function inviteAction(formData: FormData) {
@@ -112,4 +113,32 @@ export async function syncCompanyAction(formData: FormData) {
   const companyId = z.string().uuid().parse(formData.get("companyId"));
   await syncCompany(db, ctx.orgId, companyId);
   revalidatePath("/", "layout");
+}
+
+const companyRow = z.object({
+  name: z.string().trim().max(120),
+  cnpj: z.string().optional(),
+  uf: z.string().optional(),
+});
+
+/** Onboarding: cadastra várias empresas de uma vez (até 20). */
+export async function bulkCompaniesAction(formData: FormData) {
+  const ctx = await requireOrgAdmin();
+  const names = formData.getAll("name").map(String);
+  const cnpjs = formData.getAll("cnpj").map(String);
+  const ufs = formData.getAll("uf").map(String);
+  const errors: string[] = [];
+  let created = 0;
+  for (let i = 0; i < Math.min(names.length, 20); i++) {
+    const row = companyRow.parse({ name: names[i], cnpj: cnpjs[i], uf: ufs[i] });
+    if (!row.name) continue;
+    const cnpj = onlyDigits(row.cnpj);
+    if (cnpj && !isValidCnpj(cnpj)) { errors.push(`${row.name}: CNPJ inválido`); continue; }
+    const uf = (UFS as readonly string[]).includes((row.uf ?? "").toUpperCase()) ? (row.uf ?? "").toUpperCase() : null;
+    await db.insert(companies).values({ orgId: ctx.orgId, name: row.name, cnpj: cnpj || null, uf }).onConflictDoNothing();
+    created++;
+  }
+  await audit({ orgId: ctx.orgId, userId: ctx.userId, action: "onboarding.companies", detail: `${created} empresa(s)` });
+  revalidatePath("/", "layout");
+  redirect(errors.length ? `/boas-vindas?etapa=2&erros=${encodeURIComponent(errors.join("; "))}` : "/boas-vindas?etapa=2");
 }

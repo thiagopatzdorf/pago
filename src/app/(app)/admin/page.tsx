@@ -49,7 +49,7 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Administração da plataforma</h1>
+      <h1 className="page-title">Administração da plataforma</h1>
       <p className="text-sm text-slate-600">
         Aqui você aprova quem pode usar o Pagô. O admin da plataforma vê a lista de usuários, mas não vê as contas, notas ou
         certificados de organizações das quais não participa.
